@@ -90,6 +90,17 @@ export const auth = betterAuth({
           message: "This Discord account is not allowed to sign in.",
         });
       }
+
+      // Existing users created before discordId was added still have null —
+      // backfill from the linked Discord account on every successful sign-in.
+      const currentDiscordId = (
+        newSession.user as { discordId?: string | null }
+      ).discordId;
+      if (discord?.accountId && currentDiscordId !== discord.accountId) {
+        await ctx.context.internalAdapter.updateUser(newSession.user.id, {
+          discordId: discord.accountId,
+        });
+      }
     }),
   },
   session: {

@@ -11,7 +11,7 @@ import { recentTracks } from "@/lib/mock-data";
 
 export default async function HomePage() {
   const session = await auth.api.getSession({ headers: await headers() });
-  const allowed = session ? isAllowedSession(session) : false;
+  const allowed = session ? await isAllowedSession(session) : false;
 
   return (
     <AppShell user={allowed ? session?.user ?? null : null}>

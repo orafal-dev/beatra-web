@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Compass, Headphones, Server, Search } from "lucide-react";
+import { Home, Headphones, Server } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const tabs = [
   { href: "/", label: "Home", icon: Home },
-  { href: "/#explore", label: "Explore", icon: Compass },
   { href: "/player", label: "Player", icon: Headphones },
   { href: "/dashboard", label: "Servers", icon: Server },
 ];
@@ -25,7 +24,7 @@ export const MobileNav = () => {
           const active =
             href === "/"
               ? pathname === "/"
-              : pathname === href || pathname.startsWith(`${href.split("#")[0]}/`);
+              : pathname === href || pathname.startsWith(`${href}/`);
 
           return (
             <Link
@@ -46,14 +45,6 @@ export const MobileNav = () => {
           );
         })}
       </nav>
-
-      <Link
-        href="/player"
-        aria-label="Search catalog"
-        className="pointer-events-auto absolute right-6 bottom-2 glass-chrome flex size-14 items-center justify-center rounded-full border border-white/10 text-foreground shadow-lg transition-transform duration-state-change active:scale-95"
-      >
-        <Search className="size-5" aria-hidden="true" />
-      </Link>
     </div>
   );
 };

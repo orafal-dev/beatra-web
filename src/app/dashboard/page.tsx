@@ -3,13 +3,14 @@ import Image from "next/image";
 import { Headphones, Users, Radio, Server } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
+import { LoginButton } from "@/components/auth/login-button";
 import { listConnectedServers } from "@/lib/discord-guilds";
 import { requireAllowedSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 export default async function DashboardPage() {
   const session = await requireAllowedSession("/dashboard");
-  const { servers, error } = await listConnectedServers();
+  const { servers, error, needsGuildsReauth } = await listConnectedServers();
 
   return (
     <AppShell user={session.user} title="Your Servers">
@@ -21,8 +22,7 @@ export default async function DashboardPage() {
             </p>
             <h2 className="text-headline-md">{session.user.name}</h2>
             <p className="text-body-md text-on-surface-variant mt-1">
-              Guilds you share with the MusicBot. Re-sign in once if a server is
-              missing after the guilds scope was added.
+              Guilds where MusicBot is connected.
             </p>
           </div>
           <Button asChild className="rounded-full px-6 shrink-0">
@@ -32,6 +32,22 @@ export default async function DashboardPage() {
             </Link>
           </Button>
         </section>
+
+        {needsGuildsReauth && !error ? (
+          <div className="rounded-xl border border-outline-variant bg-surface-container p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p className="text-body-md text-on-surface-variant">
+              Optional: re-authorize Discord to show which of these servers you
+              own or can manage.
+            </p>
+            <LoginButton
+              forceConsent
+              callbackURL="/dashboard"
+              label="Re-authorize Discord"
+              variant="secondary"
+              className="rounded-full border border-outline-variant shrink-0"
+            />
+          </div>
+        ) : null}
 
         <section aria-labelledby="servers-heading" className="space-y-4">
           <div className="flex items-center justify-between">
@@ -46,9 +62,14 @@ export default async function DashboardPage() {
           {error ? (
             <div className="rounded-xl border border-outline-variant bg-surface-container p-5 space-y-3">
               <p className="text-body-md text-on-surface-variant">{error}</p>
-              <Button asChild className="rounded-full">
-                <Link href="/login?callbackUrl=/dashboard">Sign in again</Link>
-              </Button>
+              {needsGuildsReauth ? (
+                <LoginButton
+                  forceConsent
+                  callbackURL="/dashboard"
+                  label="Re-authorize Discord"
+                  className="rounded-full"
+                />
+              ) : null}
             </div>
           ) : null}
 
@@ -57,8 +78,7 @@ export default async function DashboardPage() {
               <Server className="size-8 mx-auto text-outline" aria-hidden="true" />
               <p className="text-title-md">No shared servers yet</p>
               <p className="text-body-md text-on-surface-variant max-w-md mx-auto">
-                Invite the MusicBot to a Discord server you belong to, then
-                refresh this page.
+                Invite the MusicBot to a Discord server, then refresh this page.
               </p>
             </div>
           ) : null}
@@ -112,7 +132,7 @@ export default async function DashboardPage() {
                 <p className="text-body-md text-on-surface-variant">
                   {server.canManage
                     ? "You can manage this server"
-                    : "You are a member of this server"}
+                    : "MusicBot is connected here"}
                 </p>
 
                 <div className="flex gap-2 mt-auto">

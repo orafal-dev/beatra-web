@@ -1,54 +1,46 @@
 import Link from "next/link";
-import { headers } from "next/headers";
-import { Headphones, Server, Languages, ListMusic } from "lucide-react";
+import { Headphones, Server } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
 import { TrackCard } from "@/components/player/track-card";
-import { LoginButton } from "@/components/auth/login-button";
-import { auth } from "@/lib/auth";
-import { isAllowedSession } from "@/lib/session";
 import { recentTracks } from "@/lib/mock-data";
+import { requireAllowedSession } from "@/lib/session";
 
 export default async function HomePage() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  const allowed = session ? await isAllowedSession(session) : false;
+  const session = await requireAllowedSession("/");
 
   return (
-    <AppShell user={allowed ? session?.user ?? null : null}>
+    <AppShell user={session.user}>
       <div className="px-4 lg:px-8 pt-6 space-y-12">
         <section className="rounded-xl bg-surface-container border border-outline-variant p-6 lg:p-10 overflow-hidden relative">
           <div className="relative z-10 max-w-2xl">
             <p className="text-label-sm uppercase tracking-wider text-outline mb-3">
-              Private Grajek dashboard
+              Welcome back, {session.user.name}
             </p>
             <h1 className="text-[32px] leading-9 tracking-[-0.8px] font-bold lg:text-display-lg text-foreground">
-              Discord music bot &amp; web player
+              Grajek web player
             </h1>
             <p className="mt-4 text-body-lg text-on-surface-variant max-w-xl">
-              Drive queues from the browser and see which guilds share the bot.
-              Access is limited to allowlisted Discord accounts.
+              Drive queues from the browser and manage guilds that share the
+              bot.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              {allowed ? (
-                <>
-                  <Button asChild className="rounded-full px-6">
-                    <Link href="/player">Open the player</Link>
-                  </Button>
-                  <Button
-                    asChild
-                    variant="secondary"
-                    className="rounded-full px-6 border border-outline-variant"
-                  >
-                    <Link href="/dashboard">Your Servers</Link>
-                  </Button>
-                </>
-              ) : (
-                <LoginButton
-                  label="Login with Discord"
-                  callbackURL="/dashboard"
-                  className="rounded-full px-6"
-                />
-              )}
+              <Button asChild className="rounded-full px-6">
+                <Link href="/player">
+                  <Headphones className="size-4" aria-hidden="true" />
+                  Open the player
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="secondary"
+                className="rounded-full px-6 border border-outline-variant"
+              >
+                <Link href="/dashboard">
+                  <Server className="size-4" aria-hidden="true" />
+                  Your Servers
+                </Link>
+              </Button>
             </div>
             <div className="mt-6 flex flex-wrap gap-2">
               {["/play", "/skip", "/queue", "/lyrics"].map((cmd) => (
@@ -60,53 +52,6 @@ export default async function HomePage() {
                 </code>
               ))}
             </div>
-          </div>
-        </section>
-
-        <section id="explore" aria-labelledby="features-heading" className="space-y-5">
-          <div className="flex items-end justify-between gap-4">
-            <h2 id="features-heading" className="text-headline-md">
-              Built for your Discord communities
-            </h2>
-          </div>
-          <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            {[
-              {
-                icon: Headphones,
-                title: "Web player",
-                body: "Listen in any browser, or drive your server's player from the dashboard.",
-                href: "/player",
-              },
-              {
-                icon: Server,
-                title: "Your Servers",
-                body: "See guilds you share with the bot and jump into the player.",
-                href: "/dashboard",
-              },
-              {
-                icon: ListMusic,
-                title: "Queue controls",
-                body: "Stack tracks for long hangouts without leaving the browser.",
-                href: "/player",
-              },
-              {
-                icon: Languages,
-                title: "Allowlisted access",
-                body: "Only approved Discord user IDs can sign in to this dashboard.",
-                href: "/login",
-              },
-            ].map(({ icon: Icon, title, body, href }) => (
-              <Link
-                key={title}
-                href={href}
-                className="rounded-lg bg-surface-container border border-outline-variant p-4 flex flex-col gap-3 transition-colors duration-state-change hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-              >
-                <Icon className="size-6 text-foreground" aria-hidden="true" />
-                <h3 className="text-title-md">{title}</h3>
-                <p className="text-body-md text-on-surface-variant flex-1">{body}</p>
-                <span className="text-label-sm text-foreground">Open →</span>
-              </Link>
-            ))}
           </div>
         </section>
 

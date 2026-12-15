@@ -6,7 +6,8 @@ export function proxy(request: NextRequest) {
 
   if (!sessionCookie) {
     const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("callbackUrl", request.nextUrl.pathname);
+    const { pathname, search } = request.nextUrl;
+    loginUrl.searchParams.set("callbackUrl", `${pathname}${search}`);
     return NextResponse.redirect(loginUrl);
   }
 
@@ -14,5 +15,10 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/player/:path*", "/dashboard/:path*"],
+  matcher: [
+    /*
+     * Guard every app page. Leave auth API, login, unauthorized, and static assets public.
+     */
+    "/((?!login|unauthorized|api/auth|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+  ],
 };

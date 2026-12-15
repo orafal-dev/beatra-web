@@ -5,8 +5,8 @@ export type DiscordGuild = {
   id: string;
   name: string;
   icon: string | null;
-  owner: boolean;
-  permissions: string;
+  owner?: boolean;
+  permissions?: string;
   approximate_member_count?: number;
 };
 
@@ -29,10 +29,14 @@ const guildIconUrl = (guild: DiscordGuild): string | null => {
   return `https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.${ext}?size=128`;
 };
 
-const canManageGuild = (permissions: string): boolean => {
+const canManageGuild = (permissions: string | undefined): boolean => {
+  if (!permissions) return false;
   try {
     const bits = BigInt(permissions);
-    return (bits & ADMINISTRATOR) === ADMINISTRATOR || (bits & MANAGE_GUILD) === MANAGE_GUILD;
+    return (
+      (bits & ADMINISTRATOR) === ADMINISTRATOR ||
+      (bits & MANAGE_GUILD) === MANAGE_GUILD
+    );
   } catch {
     return false;
   }
@@ -46,7 +50,7 @@ const fetchGuilds = async (
     "https://discord.com/api/v10/users/@me/guilds?with_counts=true",
     {
       headers: { Authorization: `${authScheme} ${token}` },
-      next: { revalidate: 60 },
+      cache: "no-store",
     },
   );
 
@@ -58,22 +62,7 @@ const fetchGuilds = async (
   return (await response.json()) as DiscordGuild[];
 };
 
-const fetchBotGuildIds = async (): Promise<Set<string> | null> => {
-  const botToken = process.env.DISCORD_BOT_TOKEN?.trim();
-  if (!botToken) return null;
-
-  try {
-    const guilds = await fetchGuilds(botToken, "Bot");
-    return new Set(guilds.map((guild) => guild.id));
-  } catch {
-    return null;
-  }
-};
-
-export const listConnectedServers = async (): Promise<{
-  servers: ConnectedServer[];
-  error: string | null;
-}> => {
+const fetchUserGuilds = async (): Promise<DiscordGuild[] | null> => {
   try {
     const requestHeaders = await headers();
     const accounts = await auth.api.listUserAccounts({
@@ -82,61 +71,93 @@ export const listConnectedServers = async (): Promise<{
     const discordAccount = accounts.find(
       (account) => account.providerId === "discord",
     );
-
-    if (!discordAccount) {
-      return {
-        servers: [],
-        error: "No Discord account linked. Sign in with Discord again.",
-      };
-    }
-
-    if (!discordAccount.scopes?.includes("guilds")) {
-      return {
-        servers: [],
-        error:
-          "Guilds permission missing. Sign out and sign in again to grant access to your servers.",
-      };
-    }
+    if (!discordAccount) return null;
 
     const tokenResult = await auth.api.getAccessToken({
       body: { accountId: discordAccount.id },
       headers: requestHeaders,
     });
-
     const accessToken = tokenResult?.accessToken;
-    if (!accessToken) {
+    if (!accessToken) return null;
+
+    return await fetchGuilds(accessToken, "Bearer");
+  } catch {
+    return null;
+  }
+};
+
+export const listConnectedServers = async (): Promise<{
+  servers: ConnectedServer[];
+  error: string | null;
+  needsGuildsReauth: boolean;
+}> => {
+  const botToken = process.env.DISCORD_BOT_TOKEN?.trim();
+
+  try {
+    // Prefer the MusicBot token: lists every guild the bot is actually in.
+    // User OAuth "guilds" scope is optional enrichment (owner / manage flags).
+    if (botToken) {
+      const [botGuilds, userGuilds] = await Promise.all([
+        fetchGuilds(botToken, "Bot"),
+        fetchUserGuilds(),
+      ]);
+
+      const userById = new Map(
+        (userGuilds ?? []).map((guild) => [guild.id, guild] as const),
+      );
+
+      const servers = botGuilds
+        .map((guild) => {
+          const userGuild = userById.get(guild.id);
+          return {
+            id: guild.id,
+            name: guild.name,
+            iconUrl: guildIconUrl(guild),
+            members:
+              guild.approximate_member_count ??
+              userGuild?.approximate_member_count ??
+              null,
+            owner: userGuild?.owner ?? false,
+            botConnected: true,
+            canManage: canManageGuild(userGuild?.permissions),
+          } satisfies ConnectedServer;
+        })
+        .sort((a, b) => a.name.localeCompare(b.name));
+
       return {
-        servers: [],
-        error:
-          "Discord access token missing. Sign out and sign in again to grant the guilds scope.",
+        servers,
+        error: null,
+        needsGuildsReauth: userGuilds === null,
       };
     }
 
-    const [userGuilds, botGuildIds] = await Promise.all([
-      fetchGuilds(accessToken, "Bearer"),
-      fetchBotGuildIds(),
-    ]);
+    // Fallback when no bot token: require user OAuth guilds scope.
+    const userGuilds = await fetchUserGuilds();
+    if (!userGuilds) {
+      return {
+        servers: [],
+        error:
+          "Could not load Discord servers. Re-authorize Discord to grant the guilds permission, or set DISCORD_BOT_TOKEN.",
+        needsGuildsReauth: true,
+      };
+    }
 
     const servers = userGuilds
-      .map((guild) => {
-        const botConnected = botGuildIds ? botGuildIds.has(guild.id) : false;
-        return {
-          id: guild.id,
-          name: guild.name,
-          iconUrl: guildIconUrl(guild),
-          members: guild.approximate_member_count ?? null,
-          owner: guild.owner,
-          botConnected,
-          canManage: canManageGuild(guild.permissions),
-        } satisfies ConnectedServer;
-      })
-      .filter((server) => (botGuildIds ? server.botConnected : true))
+      .map((guild) => ({
+        id: guild.id,
+        name: guild.name,
+        iconUrl: guildIconUrl(guild),
+        members: guild.approximate_member_count ?? null,
+        owner: guild.owner ?? false,
+        botConnected: false,
+        canManage: canManageGuild(guild.permissions),
+      }))
       .sort((a, b) => a.name.localeCompare(b.name));
 
-    return { servers, error: null };
+    return { servers, error: null, needsGuildsReauth: false };
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Could not load Discord servers";
-    return { servers: [], error: message };
+    return { servers: [], error: message, needsGuildsReauth: false };
   }
 };

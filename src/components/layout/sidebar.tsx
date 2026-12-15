@@ -2,23 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Home,
-  Compass,
-  Headphones,
-  Server,
-  Library,
-  Search,
-} from "lucide-react";
+import { Home, Headphones, Server, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 
 const primaryNav = [
   { href: "/", label: "Home", icon: Home },
-  { href: "/#explore", label: "Explore", icon: Compass },
   { href: "/player", label: "Web Player", icon: Headphones },
   { href: "/dashboard", label: "Your Servers", icon: Server },
-  { href: "/player#library", label: "Library", icon: Library },
 ];
 
 export const Sidebar = () => {

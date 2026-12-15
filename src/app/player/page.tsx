@@ -16,9 +16,9 @@ export default async function PlayerPage() {
           <QueueList tracks={queue} />
         </div>
 
-        <section id="library" aria-labelledby="library-heading" className="space-y-4">
+        <section aria-labelledby="recent-heading" className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 id="library-heading" className="text-headline-md">
+            <h2 id="recent-heading" className="text-headline-md">
               Recently played
             </h2>
             <span className="text-label-sm text-outline">Demo catalog</span>

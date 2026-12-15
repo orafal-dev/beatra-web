@@ -37,6 +37,8 @@ export const auth = betterAuth({
     discord: {
       clientId: process.env.DISCORD_CLIENT_ID as string,
       clientSecret: process.env.DISCORD_CLIENT_SECRET as string,
+      // Force Discord to show the consent screen so new scopes (guilds) can be granted.
+      prompt: "consent",
       scope: ["guilds"],
       mapProfileToUser: (profile) => {
         const email =

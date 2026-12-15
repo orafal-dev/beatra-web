@@ -26,7 +26,7 @@ Optional later: your MusicBot process exposing a guild queue API (player UI is r
 ### 1. Clone and install
 
 ```bash
-git clone <your-repo-url> beatra-web
+git clone https://github.com/orafal-dev/beatra-web.git
 cd beatra-web
 npm install
 ```

@@ -1,18 +1,12 @@
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
 import { NowPlaying } from "@/components/player/now-playing";
 import { QueueList } from "@/components/player/queue-list";
 import { TrackCard } from "@/components/player/track-card";
-import { auth } from "@/lib/auth";
 import { nowPlaying, queue, recentTracks } from "@/lib/mock-data";
+import { requireAllowedSession } from "@/lib/session";
 
 export default async function PlayerPage() {
-  const session = await auth.api.getSession({ headers: await headers() });
-
-  if (!session) {
-    redirect("/login?callbackUrl=/player");
-  }
+  const session = await requireAllowedSession("/player");
 
   return (
     <AppShell user={session.user} title="Web Player">

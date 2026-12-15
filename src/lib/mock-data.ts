@@ -9,15 +9,6 @@ export type Track = {
   requestedBy?: string;
 };
 
-export type GuildServer = {
-  id: string;
-  name: string;
-  members: number;
-  voiceChannel: string | null;
-  isPlaying: boolean;
-  iconGradient: string;
-};
-
 export const nowPlaying: Track = {
   id: "1",
   title: "Midnight City",
@@ -99,40 +90,5 @@ export const recentTracks: Track[] = [
     durationSeconds: 212,
     coverUrl:
       "https://images.unsplash.com/photo-1487180144351-b8472da7d491?auto=format&fit=crop&w=400&q=80",
-  },
-];
-
-export const servers: GuildServer[] = [
-  {
-    id: "g1",
-    name: "Late Night Loops",
-    members: 1842,
-    voiceChannel: "chill-vibes",
-    isPlaying: true,
-    iconGradient: "from-rose-500 to-orange-400",
-  },
-  {
-    id: "g2",
-    name: "Forge Community",
-    members: 926,
-    voiceChannel: null,
-    isPlaying: false,
-    iconGradient: "from-sky-500 to-indigo-500",
-  },
-  {
-    id: "g3",
-    name: "Studio Sessions",
-    members: 412,
-    voiceChannel: "live-mix",
-    isPlaying: true,
-    iconGradient: "from-emerald-400 to-teal-600",
-  },
-  {
-    id: "g4",
-    name: "Weekend Radio",
-    members: 2104,
-    voiceChannel: null,
-    isPlaying: false,
-    iconGradient: "from-violet-500 to-fuchsia-500",
   },
 ];

@@ -1,33 +1,35 @@
 import Link from "next/link";
 import { headers } from "next/headers";
-import { Headphones, Server, Zap, Languages, ListMusic } from "lucide-react";
+import { Headphones, Server, Languages, ListMusic } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
 import { TrackCard } from "@/components/player/track-card";
 import { LoginButton } from "@/components/auth/login-button";
 import { auth } from "@/lib/auth";
+import { isAllowedSession } from "@/lib/session";
 import { recentTracks } from "@/lib/mock-data";
 
 export default async function HomePage() {
   const session = await auth.api.getSession({ headers: await headers() });
+  const allowed = session ? isAllowedSession(session) : false;
 
   return (
-    <AppShell user={session?.user ?? null}>
+    <AppShell user={allowed ? session?.user ?? null : null}>
       <div className="px-4 lg:px-8 pt-6 space-y-12">
         <section className="rounded-xl bg-surface-container border border-outline-variant p-6 lg:p-10 overflow-hidden relative">
           <div className="relative z-10 max-w-2xl">
             <p className="text-label-sm uppercase tracking-wider text-outline mb-3">
-              3.3M+ Discord users
+              Private Beatra dashboard
             </p>
             <h1 className="text-[32px] leading-9 tracking-[-0.8px] font-bold lg:text-display-lg text-foreground">
-              Free Discord music bot &amp; web player
+              Discord music bot &amp; web player
             </h1>
             <p className="mt-4 text-body-lg text-on-surface-variant max-w-xl">
-              Play YouTube, Spotify, Apple Music, SoundCloud &amp; more in your
-              server — or drive the queue from this dashboard.
+              Drive queues from the browser and see which guilds share the bot.
+              Access is limited to allowlisted Discord accounts.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              {session ? (
+              {allowed ? (
                 <>
                   <Button asChild className="rounded-full px-6">
                     <Link href="/player">Open the player</Link>
@@ -41,20 +43,11 @@ export default async function HomePage() {
                   </Button>
                 </>
               ) : (
-                <>
-                  <LoginButton
-                    label="Login with Discord"
-                    callbackURL="/dashboard"
-                    className="rounded-full px-6"
-                  />
-                  <Button
-                    asChild
-                    variant="secondary"
-                    className="rounded-full px-6 border border-outline-variant"
-                  >
-                    <Link href="/player">Web Player</Link>
-                  </Button>
-                </>
+                <LoginButton
+                  label="Login with Discord"
+                  callbackURL="/dashboard"
+                  className="rounded-full px-6"
+                />
               )}
             </div>
             <div className="mt-6 flex flex-wrap gap-2">
@@ -73,7 +66,7 @@ export default async function HomePage() {
         <section id="explore" aria-labelledby="features-heading" className="space-y-5">
           <div className="flex items-end justify-between gap-4">
             <h2 id="features-heading" className="text-headline-md">
-              Built for Discord communities
+              Built for your Discord communities
             </h2>
           </div>
           <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -87,20 +80,20 @@ export default async function HomePage() {
               {
                 icon: Server,
                 title: "Your Servers",
-                body: "See which guilds are live, jump into voice channels, and manage queues.",
+                body: "See guilds you share with the bot and jump into the player.",
                 href: "/dashboard",
               },
               {
                 icon: ListMusic,
-                title: "4,000 queue size",
-                body: "Stack playlists without hitting tiny limits. Perfect for long hangouts.",
+                title: "Queue controls",
+                body: "Stack tracks for long hangouts without leaving the browser.",
                 href: "/player",
               },
               {
                 icon: Languages,
-                title: "30 languages",
-                body: "Slash commands and panels that speak your community's language.",
-                href: "/dashboard",
+                title: "Allowlisted access",
+                body: "Only approved Discord user IDs can sign in to this dashboard.",
+                href: "/login",
               },
             ].map(({ icon: Icon, title, body, href }) => (
               <Link
@@ -120,10 +113,10 @@ export default async function HomePage() {
         <section aria-labelledby="recent-heading" className="space-y-5">
           <div className="flex items-center justify-between">
             <h2 id="recent-heading" className="text-headline-md">
-              Trending in voice channels
+              Recently in voice
             </h2>
             <Button asChild variant="ghost" className="rounded-full text-on-surface-variant">
-              <Link href="/player">View all</Link>
+              <Link href="/player">View player</Link>
             </Button>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-4">
@@ -131,30 +124,6 @@ export default async function HomePage() {
               <TrackCard key={track.id} track={track} />
             ))}
           </div>
-        </section>
-
-        <section className="rounded-xl bg-surface-container border border-outline-variant p-6 lg:p-8 flex flex-col lg:flex-row lg:items-center gap-6 justify-between">
-          <div className="flex items-start gap-4">
-            <span className="flex size-12 items-center justify-center rounded-full bg-surface-container-high border border-outline-variant">
-              <Zap className="size-5" aria-hidden="true" />
-            </span>
-            <div>
-              <h2 className="text-title-lg">Add Beatra to your Discord</h2>
-              <p className="text-body-md text-on-surface-variant mt-1 max-w-lg">
-                Connect, Speak, and slash commands — then open this dashboard to
-                control playback from anywhere.
-              </p>
-            </div>
-          </div>
-          <Button asChild className="rounded-full px-6 shrink-0">
-            <a
-              href="https://discord.com/oauth2/authorize"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Add to Discord
-            </a>
-          </Button>
         </section>
       </div>
     </AppShell>

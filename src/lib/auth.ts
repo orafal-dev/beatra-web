@@ -1,9 +1,11 @@
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
+import { createAuthMiddleware, APIError } from "better-auth/api";
 import Database from "better-sqlite3";
 import { Pool } from "pg";
 import fs from "node:fs";
 import path from "node:path";
+import { isAllowedDiscordId } from "@/lib/allowlist";
 
 const createDatabase = () => {
   const databaseUrl = process.env.DATABASE_URL;
@@ -22,11 +24,73 @@ const createDatabase = () => {
 
 export const auth = betterAuth({
   database: createDatabase(),
+  user: {
+    additionalFields: {
+      discordId: {
+        type: "string",
+        required: false,
+        input: false,
+      },
+    },
+  },
   socialProviders: {
     discord: {
       clientId: process.env.DISCORD_CLIENT_ID as string,
       clientSecret: process.env.DISCORD_CLIENT_SECRET as string,
+      scope: ["guilds"],
+      mapProfileToUser: (profile) => {
+        const email =
+          profile.email?.trim() || `${profile.id}@users.discord.local`;
+        const name =
+          profile.global_name || profile.username || "Discord user";
+        return {
+          email,
+          name,
+          image: profile.image_url,
+          discordId: profile.id,
+        };
+      },
     },
+  },
+  databaseHooks: {
+    account: {
+      create: {
+        before: async (account) => {
+          if (
+            account.providerId === "discord" &&
+            !isAllowedDiscordId(account.accountId)
+          ) {
+            throw new APIError("FORBIDDEN", {
+              message: "This Discord account is not allowed to sign in.",
+            });
+          }
+        },
+      },
+    },
+  },
+  hooks: {
+    after: createAuthMiddleware(async (ctx) => {
+      const newSession = ctx.context.newSession;
+      if (!newSession) return;
+
+      const accounts = await ctx.context.internalAdapter.findAccounts(
+        newSession.user.id,
+      );
+      const discord = accounts.find((account) => account.providerId === "discord");
+      const discordId =
+        discord?.accountId ||
+        (newSession.user as { discordId?: string | null }).discordId ||
+        "";
+
+      if (!isAllowedDiscordId(discordId)) {
+        await ctx.context.internalAdapter.deleteSession(
+          newSession.session.token,
+        );
+        throw new APIError("FORBIDDEN", {
+          message: "This Discord account is not allowed to sign in.",
+        });
+      }
+    }),
   },
   session: {
     cookieCache: {

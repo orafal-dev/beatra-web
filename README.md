@@ -65,6 +65,8 @@ Copy `.env.example` → `.env.local` and set:
 | `BETTER_AUTH_URL` | Local / prod | Public app URL |
 | `DISCORD_CLIENT_ID` | Yes | Discord OAuth client ID |
 | `DISCORD_CLIENT_SECRET` | Yes | Discord OAuth client secret |
+| `DISCORD_ALLOWED_USER_IDS` | No | Comma-separated Discord user IDs allowed to sign in (default `100010674691784704`) |
+| `DISCORD_BOT_TOKEN` | No | MusicBot token — when set, Your Servers shows guilds shared with the bot |
 | `DATABASE_URL` | Prod (Vercel) | Postgres connection string |
 | `SQLITE_PATH` | No | Override local SQLite path |
 

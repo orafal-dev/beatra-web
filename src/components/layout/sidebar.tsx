@@ -8,13 +8,10 @@ import {
   Headphones,
   Server,
   Library,
-  Plus,
-  Crown,
   Search,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 
 const primaryNav = [
   { href: "/", label: "Home", icon: Home },
@@ -78,35 +75,6 @@ export const Sidebar = () => {
           );
         })}
       </nav>
-
-      <div className="p-4 space-y-3 border-t border-sidebar-border">
-        <div className="rounded-xl bg-surface-container border border-outline-variant p-4">
-          <div className="flex items-center gap-2 mb-2">
-            <Crown className="size-4 text-foreground" aria-hidden="true" />
-            <p className="text-title-md">Unlock unlimited power</p>
-          </div>
-          <p className="text-body-md text-on-surface-variant mb-3">
-            Premium features from $1.49/month.
-          </p>
-          <Button className="w-full rounded-full" size="sm">
-            Get Premium
-          </Button>
-        </div>
-        <Button
-          asChild
-          variant="secondary"
-          className="w-full rounded-full border border-outline-variant"
-        >
-          <a
-            href="https://discord.com/oauth2/authorize"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <Plus className="size-4" aria-hidden="true" />
-            Add to Discord
-          </a>
-        </Button>
-      </div>
     </aside>
   );
 };

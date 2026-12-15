@@ -1,36 +1,170 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Beatra Web — Discord Music Bot Player & Dashboard
 
-## Getting Started
+Next.js web player and dashboard for the Beatra Discord music bot. Dark achromatic UI from the [Stitch design system](https://stitch.google.com/projects/6573553797480246004), Tailwind CSS + shadcn/ui, and Discord sign-in via [Better Auth](https://www.better-auth.com/).
 
-First, run the development server:
+## Requirements
+
+- **Node.js** 20+ (22 LTS recommended)
+- **npm** 10+
+- A **Discord application** (OAuth2 client ID + secret) for Login with Discord
+- **Database**
+  - Local: SQLite (default, no extra services)
+  - Production / Vercel: Postgres (`DATABASE_URL`) — e.g. [Neon](https://neon.tech) or Vercel Postgres
+
+Optional later: your MusicBot process exposing a guild queue API (player UI is ready; demo data is used until you wire it).
+
+## Features
+
+- Landing / marketing shell matching the Beatra design tokens
+- Discord OAuth sign-in (Better Auth)
+- Protected **Web Player** (now playing, queue, transport controls)
+- Protected **Your Servers** dashboard
+- Desktop sidebar + mobile frosted bottom nav
+
+## Install (local)
+
+### 1. Clone and install
+
+```bash
+git clone <your-repo-url> beatra-web
+cd beatra-web
+npm install
+```
+
+### 2. Create environment file
+
+```bash
+cp .env.example .env.local
+```
+
+Fill in the values below (see [Environment variables](#environment-variables--where-to-get-them)).
+
+### 3. Create auth tables
+
+```bash
+npm run auth:migrate
+```
+
+This applies Better Auth’s schema to SQLite (`./data/beatra.db`) or to Postgres when `DATABASE_URL` is set.
+
+### 4. Run the app
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables — where to get them
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Copy `.env.example` → `.env.local` and set:
 
-## Learn More
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `BETTER_AUTH_SECRET` | Yes | Signs session cookies |
+| `BETTER_AUTH_URL` | Local / prod | Public app URL |
+| `DISCORD_CLIENT_ID` | Yes | Discord OAuth client ID |
+| `DISCORD_CLIENT_SECRET` | Yes | Discord OAuth client secret |
+| `DATABASE_URL` | Prod (Vercel) | Postgres connection string |
+| `SQLITE_PATH` | No | Override local SQLite path |
 
-To learn more about Next.js, take a look at the following resources:
+### `BETTER_AUTH_SECRET`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. In a terminal run:
+   ```bash
+   openssl rand -base64 32
+   ```
+2. Paste the output into `.env.local` as `BETTER_AUTH_SECRET=...`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### `BETTER_AUTH_URL`
 
-## Deploy on Vercel
+- Local: `http://localhost:3000`
+- Production: `https://your-domain.com`
+- Vercel **Preview**: leave unset (Better Auth infers the host from the request)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Open [Discord Developer Portal](https://discord.com/developers/applications)
+2. Click **New Application** → name it (e.g. `Beatra Web`) → **Create**
+3. Open **OAuth2** in the left sidebar
+4. Under **Client information**, copy **Client ID** → `DISCORD_CLIENT_ID`
+5. Click **Reset Secret** (or reveal) → copy **Client Secret** → `DISCORD_CLIENT_SECRET`
+6. Under **Redirects**, click **Add Redirect** and add:
+   - Local: `http://localhost:3000/api/auth/callback/discord`
+   - Production: `https://YOUR_DOMAIN/api/auth/callback/discord`
+7. Save changes
+
+Scopes used by Better Auth Discord sign-in are handled by the library (`identify` / `email`). You do **not** need Privileged Gateway Intents for the web app.
+
+> Tip: you can reuse the same Discord application as the MusicBot bot, or create a separate “web” application. Either works as long as the redirect URIs above are registered.
+
+### Database
+
+**Local (default)** — nothing to set. Auth uses SQLite at `./data/beatra.db`.
+
+**Production (Vercel)** — SQLite is not suitable on serverless:
+
+1. Create a free Postgres database on [Neon](https://console.neon.tech) (or Vercel Storage → Postgres)
+2. Copy the connection string
+3. Set `DATABASE_URL=postgresql://...` in Vercel project env vars
+4. Run migrations against that database (locally with `DATABASE_URL=... npm run auth:migrate`, or in CI)
+
+## Deploy
+
+### Vercel (recommended)
+
+1. Push this repo to GitHub
+2. Import the project in [Vercel](https://vercel.com/new)
+3. Set environment variables in **Project → Settings → Environment Variables**:
+   - `BETTER_AUTH_SECRET`
+   - `BETTER_AUTH_URL` = your production URL (Production env only)
+   - `DISCORD_CLIENT_ID`
+   - `DISCORD_CLIENT_SECRET`
+   - `DATABASE_URL` (Postgres)
+4. Add the production Discord redirect URI (see above)
+5. Deploy. After the first deploy, run `DATABASE_URL=... npm run auth:migrate` once if tables are missing
+6. Visit `/api/auth/ok` — it should return `{ "status": "ok" }`
+
+### Docker / Node host
+
+```bash
+npm ci
+npm run build
+npm start
+```
+
+Ensure `BETTER_AUTH_URL` matches the public URL and Discord redirects are updated.
+
+## Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm start` | Start production server |
+| `npm run lint` | ESLint |
+| `npm run auth:migrate` | Apply Better Auth DB schema |
+
+## Project structure
+
+```
+src/
+  app/                 # App Router pages + auth API
+  components/
+    auth/              # Discord login / user menu
+    layout/            # Sidebar, topbar, mobile nav
+    player/            # Now playing, queue, controls
+    ui/                # shadcn primitives
+  lib/auth.ts          # Better Auth server config
+  lib/auth-client.ts   # Better Auth React client
+  proxy.ts             # Protects /player and /dashboard
+DESIGN.md              # Design tokens from Stitch
+```
+
+## Design
+
+UI tokens follow **Beatra — Dark Achromatic Media Shell** from Stitch project `6573553797480246004`. See [DESIGN.md](./DESIGN.md).
+
+## License
+
+Private / unlicensed unless you add one.

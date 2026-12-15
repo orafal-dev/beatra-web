@@ -1,12 +1,12 @@
 ---
-name: "Beatra — Dark Achromatic Media Shell"
+name: "Grajek — Dark Achromatic Media Shell"
 description: "Dark-mode-first achromatic media and community platform pairing crisp off-white pill CTAs with layered graphite surfaces, frosted-glass floating navigation, and vibrant user-supplied album art."
 source: "https://stitch.google.com/projects/6573553797480246004"
 ---
 
 ## Overview
 
-Beatra's design system embodies a **Dark Achromatic Media Shell** — a focused, low-glare dark interface inspired by modern streaming players (Spotify, Apple Music) and native macOS/iOS translucent chrome. Rather than competing with album artwork through loud brand gradients, the UI chrome stays strictly monochrome. Color enters the experience exclusively through user-supplied media thumbnails and subtle status indicators.
+Grajek's design system embodies a **Dark Achromatic Media Shell** — a focused, low-glare dark interface inspired by modern streaming players (Spotify, Apple Music) and native macOS/iOS translucent chrome. Rather than competing with album artwork through loud brand gradients, the UI chrome stays strictly monochrome. Color enters the experience exclusively through user-supplied media thumbnails and subtle status indicators.
 
 ## Colors
 

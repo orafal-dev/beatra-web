@@ -8,7 +8,7 @@ export default function UnauthorizedPage() {
       <div className="w-full max-w-md rounded-xl bg-surface-container border border-outline-variant p-8 space-y-5 text-center">
         <h1 className="text-headline-md">Access restricted</h1>
         <p className="text-body-md text-on-surface-variant">
-          This Discord account is not on the allowlist for Beatra Web. Sign in
+          This Discord account is not on the allowlist for Grajek Web. Sign in
           with an approved account, or ask an admin to add your Discord user ID.
         </p>
         <div className="flex flex-col gap-3">

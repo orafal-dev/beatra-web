@@ -19,7 +19,7 @@ export default async function HomePage() {
         <section className="rounded-xl bg-surface-container border border-outline-variant p-6 lg:p-10 overflow-hidden relative">
           <div className="relative z-10 max-w-2xl">
             <p className="text-label-sm uppercase tracking-wider text-outline mb-3">
-              Private Beatra dashboard
+              Private Grajek dashboard
             </p>
             <h1 className="text-[32px] leading-9 tracking-[-0.8px] font-bold lg:text-display-lg text-foreground">
               Discord music bot &amp; web player

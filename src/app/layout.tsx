@@ -16,11 +16,11 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Beatra — Discord Music Bot & Web Player",
-    template: "%s · Beatra",
+    default: "Grajek — Discord Music Bot & Web Player",
+    template: "%s · Grajek",
   },
   description:
-    "Dark achromatic web player and dashboard for the Beatra Discord music bot. Sign in with Discord to manage servers and drive playback.",
+    "Dark achromatic web player and dashboard for the Grajek Discord music bot. Sign in with Discord to manage servers and drive playback.",
 };
 
 export default function RootLayout({

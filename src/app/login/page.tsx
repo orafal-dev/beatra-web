@@ -24,12 +24,12 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           <Link
             href="/"
             className="inline-flex items-center gap-2 mx-auto"
-            aria-label="Beatra home"
+            aria-label="Grajek home"
           >
             <span className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold">
               B
             </span>
-            <span className="text-title-lg">Beatra</span>
+            <span className="text-title-lg">Grajek</span>
           </Link>
           <h1 className="text-headline-md pt-2">Sign in to continue</h1>
           <p className="text-body-md text-on-surface-variant">
@@ -44,7 +44,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         />
 
         <p className="text-label-sm text-outline text-center">
-          By continuing you agree to use Beatra with your Discord identity.
+          By continuing you agree to use Grajek with your Discord identity.
           We only request the scopes needed for sign-in.
         </p>
 

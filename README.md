@@ -1,6 +1,6 @@
-# Beatra Web — Discord Music Bot Player & Dashboard
+# Grajek Web — Discord Music Bot Player & Dashboard
 
-Next.js web player and dashboard for the Beatra Discord music bot. Dark achromatic UI from the [Stitch design system](https://stitch.google.com/projects/6573553797480246004), Tailwind CSS + shadcn/ui, and Discord sign-in via [Better Auth](https://www.better-auth.com/).
+Next.js web player and dashboard for the Grajek Discord music bot. Dark achromatic UI from the [Stitch design system](https://stitch.google.com/projects/6573553797480246004), Tailwind CSS + shadcn/ui, and Discord sign-in via [Better Auth](https://www.better-auth.com/).
 
 ## Requirements
 
@@ -15,7 +15,7 @@ Optional later: your MusicBot process exposing a guild queue API (player UI is r
 
 ## Features
 
-- Landing / marketing shell matching the Beatra design tokens
+- Landing / marketing shell matching the Grajek design tokens
 - Discord OAuth sign-in (Better Auth)
 - Protected **Web Player** (now playing, queue, transport controls)
 - Protected **Your Servers** dashboard
@@ -87,7 +87,7 @@ Copy `.env.example` → `.env.local` and set:
 ### `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET`
 
 1. Open [Discord Developer Portal](https://discord.com/developers/applications)
-2. Click **New Application** → name it (e.g. `Beatra Web`) → **Create**
+2. Click **New Application** → name it (e.g. `Grajek Web`) → **Create**
 3. Open **OAuth2** in the left sidebar
 4. Under **Client information**, copy **Client ID** → `DISCORD_CLIENT_ID`
 5. Click **Reset Secret** (or reveal) → copy **Client Secret** → `DISCORD_CLIENT_SECRET`
@@ -165,7 +165,7 @@ DESIGN.md              # Design tokens from Stitch
 
 ## Design
 
-UI tokens follow **Beatra — Dark Achromatic Media Shell** from Stitch project `6573553797480246004`. See [DESIGN.md](./DESIGN.md).
+UI tokens follow **Grajek — Dark Achromatic Media Shell** from Stitch project `6573553797480246004`. See [DESIGN.md](./DESIGN.md).
 
 ## License
 

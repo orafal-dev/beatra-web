@@ -27,11 +27,11 @@ export const Sidebar = () => {
   return (
     <aside className="hidden lg:flex w-[var(--spacing-sidebar)] shrink-0 flex-col bg-sidebar border-r border-sidebar-border h-dvh sticky top-0">
       <div className="px-5 pt-6 pb-4">
-        <Link href="/" className="flex items-center gap-2.5 group" aria-label="Beatra home">
+        <Link href="/" className="flex items-center gap-2.5 group" aria-label="Grajek home">
           <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-title-md transition-opacity duration-state-change group-hover:opacity-90">
             B
           </span>
-          <span className="text-title-lg tracking-tight">Beatra</span>
+          <span className="text-title-lg tracking-tight">Grajek</span>
         </Link>
       </div>
 

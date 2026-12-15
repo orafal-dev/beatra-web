@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { AddTrackForm } from "@/components/player/add-track-form";
+import { ChannelPicker } from "@/components/player/channel-picker";
 import { NowPlaying } from "@/components/player/now-playing";
 import { QueueList } from "@/components/player/queue-list";
 import { TrackCard } from "@/components/player/track-card";
@@ -84,7 +86,8 @@ export const PlayerShell = ({
         }
         if (payload.state) setState(payload.state);
         if (payload.message) showNotice(payload.message.replace(/\*\*/g, ""));
-        else if (payload.ok === false) showNotice(payload.error || "Nothing changed");
+        else if (payload.ok === false)
+          showNotice(payload.error || "Nothing changed");
       } catch {
         showNotice("Could not reach MusicBot");
       } finally {
@@ -122,7 +125,8 @@ export const PlayerShell = ({
     ...queue.slice(0, 3),
     ...(state?.previous ?? []).slice(0, 3),
   ].filter(
-    (track, index, all) => all.findIndex((item) => item.id === track.id) === index,
+    (track, index, all) =>
+      all.findIndex((item) => item.id === track.id) === index,
   );
 
   return (
@@ -140,18 +144,38 @@ export const PlayerShell = ({
         <p className="text-body-md text-on-surface-variant">{error}</p>
       ) : null}
 
+      <div className="grid lg:grid-cols-2 gap-4">
+        <ChannelPicker
+          guildId={guildId}
+          busy={busy}
+          connectedChannelId={state?.voiceChannelId}
+          onAction={handleAction}
+        />
+        <AddTrackForm busy={busy} onAction={handleAction} />
+      </div>
+
       {!state?.active || !nowPlaying ? (
-        <div className="rounded-xl border border-outline-variant bg-surface-container p-8 space-y-3">
-          <p className="text-title-lg">Nothing playing</p>
-          <p className="text-body-md text-on-surface-variant max-w-xl">
-            Start music in Discord with{" "}
-            <span className="font-mono text-mono-sm">/play</span>
-            {state?.guildName ? ` in ${state.guildName}` : ""}, then join the
-            voice channel to control playback here.
-          </p>
-          <Button asChild variant="secondary" className="rounded-full">
-            <Link href="/dashboard">Choose another server</Link>
-          </Button>
+        <div className="grid xl:grid-cols-[1fr_340px] gap-6 items-start">
+          <div className="rounded-xl border border-outline-variant bg-surface-container p-8 space-y-3">
+            <p className="text-title-lg">Nothing playing</p>
+            <p className="text-body-md text-on-surface-variant max-w-xl">
+              Join a voice channel above, then add a track to start playback
+              {state?.guildName ? ` in ${state.guildName}` : ""}. You must be in
+              the same Discord voice channel as the bot to control it.
+            </p>
+            <Button asChild variant="secondary" className="rounded-full">
+              <Link href="/dashboard">Choose another server</Link>
+            </Button>
+          </div>
+          <QueueList
+            tracks={queue}
+            busy={busy}
+            onJump={(position) => void handleAction({ action: "jump", position })}
+            onRemove={(position) =>
+              void handleAction({ action: "remove", position })
+            }
+            onClear={() => void handleAction({ action: "clear" })}
+          />
         </div>
       ) : (
         <div className="grid xl:grid-cols-[1fr_340px] gap-6 items-start">
@@ -170,6 +194,10 @@ export const PlayerShell = ({
             tracks={queue}
             busy={busy}
             onJump={(position) => void handleAction({ action: "jump", position })}
+            onRemove={(position) =>
+              void handleAction({ action: "remove", position })
+            }
+            onClear={() => void handleAction({ action: "clear" })}
           />
         </div>
       )}

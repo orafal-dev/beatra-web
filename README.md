@@ -18,6 +18,8 @@ Requires the MusicBot process with its web control API enabled (`WEB_API_PORT` +
 - Landing / marketing shell matching the Grajek design tokens
 - Discord OAuth sign-in (Better Auth)
 - Protected **Web Player** synced to live MusicBot queue state
+- Queue controls: view, add tracks, remove, clear
+- Voice channel picker + join from the browser
 - Playback controls (pause, skip, seek, volume, loop, shuffle) via the bot API
 - Protected **Your Servers** dashboard
 - Desktop sidebar + mobile frosted bottom nav

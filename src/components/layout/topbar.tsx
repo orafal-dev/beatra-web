@@ -2,8 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { UserMenu } from "@/components/auth/user-menu";
+import { GuildSelector } from "@/components/guild/guild-selector";
+import { Button } from "@/components/ui/button";
 
 type TopbarProps = {
   user?: {
@@ -48,7 +49,8 @@ export const Topbar = ({ user, title }: TopbarProps) => {
         ) : null}
       </div>
 
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-2 shrink-0 min-w-0">
+        <GuildSelector className="lg:hidden w-[min(46vw,11rem)] shrink" />
         <span className="hidden sm:inline-flex items-center rounded-full border border-outline-variant bg-surface-container-high px-3 py-1 text-label-sm text-on-surface-variant">
           EN
         </span>

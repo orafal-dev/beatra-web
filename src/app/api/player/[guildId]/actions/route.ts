@@ -28,6 +28,8 @@ const ACTIONS = new Set([
   "remove",
   "jump",
   "clear",
+  "play",
+  "join",
 ]);
 
 export async function POST(request: Request, context: RouteContext) {

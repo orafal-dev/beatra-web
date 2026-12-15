@@ -44,7 +44,9 @@ export type PlayerAction =
   | "seek"
   | "remove"
   | "jump"
-  | "clear";
+  | "clear"
+  | "play"
+  | "join";
 
 export type PlayerActionBody = {
   action: PlayerAction;
@@ -55,4 +57,28 @@ export type PlayerActionBody = {
   to?: number;
   mode?: number;
   name?: string;
+  query?: string;
+  next?: boolean;
+  channelId?: string;
+};
+
+export type VoiceChannelInfo = {
+  id: string;
+  name: string;
+  type: number;
+  userLimit: number;
+  memberCount: number;
+  full: boolean;
+  joinable: boolean;
+  connected: boolean;
+  parentId: string | null;
+  parentName: string | null;
+};
+
+export type GuildChannels = {
+  guildId: string;
+  guildName: string;
+  voiceChannelId: string | null;
+  botUserId: string;
+  channels: VoiceChannelInfo[];
 };

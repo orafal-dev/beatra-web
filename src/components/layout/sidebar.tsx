@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Headphones, Server, Search } from "lucide-react";
+import { Home, Headphones, Server } from "lucide-react";
+import { GuildSelector } from "@/components/guild/guild-selector";
 import { cn } from "@/lib/utils";
-import { Input } from "@/components/ui/input";
 
 const primaryNav = [
   { href: "/", label: "Home", icon: Home },
@@ -27,18 +27,10 @@ export const Sidebar = () => {
       </div>
 
       <div className="px-4 pb-4">
-        <form role="search" className="relative" onSubmit={(e) => e.preventDefault()}>
-          <Search
-            className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-outline"
-            aria-hidden="true"
-          />
-          <Input
-            type="search"
-            aria-label="Search title or artist"
-            placeholder="Search title or artist..."
-            className="h-10 pl-9 rounded-lg bg-surface-container-high border-outline-variant text-body-md placeholder:text-outline focus-visible:border-outline"
-          />
-        </form>
+        <p className="mb-2 px-1 text-label-sm uppercase tracking-wider text-outline">
+          Server
+        </p>
+        <GuildSelector />
       </div>
 
       <nav className="flex-1 px-3 space-y-1" aria-label="Main">

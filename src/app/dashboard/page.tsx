@@ -1,9 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Headphones, Users, Radio, Server } from "lucide-react";
+import { LoginButton } from "@/components/auth/login-button";
+import { ServerCardActions } from "@/components/dashboard/server-card-actions";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
-import { LoginButton } from "@/components/auth/login-button";
 import { listConnectedServers } from "@/lib/discord-guilds";
 import { requireAllowedSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
@@ -135,11 +136,7 @@ export default async function DashboardPage() {
                     : "MusicBot is connected here"}
                 </p>
 
-                <div className="flex gap-2 mt-auto">
-                  <Button asChild className="rounded-full flex-1" size="sm">
-                    <Link href={`/player?guild=${server.id}`}>Open player</Link>
-                  </Button>
-                </div>
+                <ServerCardActions guildId={server.id} />
               </article>
             ))}
           </div>

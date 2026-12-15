@@ -1,4 +1,9 @@
-import type { PlayerActionBody, PlayerState, Track } from "@/lib/player-types";
+import type {
+  GuildChannels,
+  PlayerActionBody,
+  PlayerState,
+  Track,
+} from "@/lib/player-types";
 
 const PLACEHOLDER_COVER = "/cover-placeholder.svg";
 
@@ -101,6 +106,17 @@ export const fetchGuildPlayerState = async (
   if (!result.ok) return result;
   const { ok: _ok, ...state } = result.data;
   return { ok: true, data: normalizeState(state as PlayerState) };
+};
+
+export const fetchGuildChannels = async (
+  guildId: string,
+): Promise<MusicbotResult<GuildChannels>> => {
+  const result = await musicbotFetch<GuildChannels & { ok: boolean }>(
+    `/guilds/${guildId}/channels`,
+  );
+  if (!result.ok) return result;
+  const { ok: _ok, ...channels } = result.data;
+  return { ok: true, data: channels as GuildChannels };
 };
 
 export const postGuildPlayerAction = async (

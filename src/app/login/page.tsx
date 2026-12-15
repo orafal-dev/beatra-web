@@ -27,7 +27,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             aria-label="Grajek home"
           >
             <span className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold">
-              B
+              G
             </span>
             <span className="text-title-lg">Grajek</span>
           </Link>

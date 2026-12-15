@@ -61,7 +61,7 @@ export const Topbar = ({ user, title }: TopbarProps) => {
 const LinkBrandMobile = () => (
   <a href="/" className="flex lg:hidden items-center gap-2" aria-label="Grajek home">
     <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-sm">
-      B
+      G
     </span>
     <span className="text-title-md">Grajek</span>
   </a>

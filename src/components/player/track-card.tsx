@@ -1,5 +1,5 @@
-import Image from "next/image";
-import type { Track } from "@/lib/mock-data";
+import type { Track } from "@/lib/player-types";
+import { CoverImage } from "@/components/player/cover-image";
 
 type TrackCardProps = {
   track: Track;
@@ -9,7 +9,7 @@ export const TrackCard = ({ track }: TrackCardProps) => {
   return (
     <article className="group rounded-lg bg-surface-container border border-outline-variant p-3 flex flex-col gap-3 transition-colors duration-state-change hover:bg-surface-container-high">
       <div className="relative aspect-square w-full overflow-hidden rounded-md bg-surface-container-high">
-        <Image
+        <CoverImage
           src={track.coverUrl}
           alt={`${track.title} cover art`}
           fill

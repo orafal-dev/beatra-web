@@ -1,7 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
 
+const localOpenEnabled = (): boolean => {
+  const flag = (process.env.LOCAL_OPEN_PLAYER ?? "").toLowerCase();
+  return ["1", "true", "yes", "on"].includes(flag);
+};
+
 export function proxy(request: NextRequest) {
+  if (localOpenEnabled()) {
+    return NextResponse.next();
+  }
+
   const sessionCookie = getSessionCookie(request);
 
   if (!sessionCookie) {
@@ -17,8 +26,9 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     /*
-     * Guard every app page. Leave auth API, login, unauthorized, and static assets public.
+     * Guard app pages. Leave APIs, login, unauthorized, and static assets public
+     * (route handlers enforce their own session checks).
      */
-    "/((?!login|unauthorized|api/auth|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!login|unauthorized|api/|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

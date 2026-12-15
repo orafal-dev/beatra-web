@@ -3,11 +3,37 @@ import { Headphones, Server } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
 import { TrackCard } from "@/components/player/track-card";
-import { recentTracks } from "@/lib/mock-data";
+import { listConnectedServers } from "@/lib/discord-guilds";
+import {
+  fetchGuildPlayerState,
+  isMusicbotConfigured,
+} from "@/lib/musicbot";
+import type { Track } from "@/lib/player-types";
 import { requireAllowedSession } from "@/lib/session";
 
 export default async function HomePage() {
   const session = await requireAllowedSession("/");
+  const { servers } = await listConnectedServers();
+  const primary = servers[0];
+
+  let recentTracks: Track[] = [];
+  let playerHref = "/dashboard";
+
+  if (primary && isMusicbotConfigured()) {
+    playerHref = `/player?guild=${primary.id}`;
+    const result = await fetchGuildPlayerState(primary.id);
+    if (result.ok) {
+      const { nowPlaying, queue, previous } = result.data;
+      recentTracks = [
+        ...(nowPlaying ? [nowPlaying] : []),
+        ...queue.slice(0, 4),
+        ...previous.slice(0, 4),
+      ].filter(
+        (track, index, all) =>
+          all.findIndex((item) => item.id === track.id) === index,
+      );
+    }
+  }
 
   return (
     <AppShell user={session.user}>
@@ -26,7 +52,7 @@ export default async function HomePage() {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Button asChild className="rounded-full px-6">
-                <Link href="/player">
+                <Link href={playerHref}>
                   <Headphones className="size-4" aria-hidden="true" />
                   Open the player
                 </Link>
@@ -61,14 +87,22 @@ export default async function HomePage() {
               Recently in voice
             </h2>
             <Button asChild variant="ghost" className="rounded-full text-on-surface-variant">
-              <Link href="/player">View player</Link>
+              <Link href={playerHref}>View player</Link>
             </Button>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-            {recentTracks.map((track) => (
-              <TrackCard key={track.id} track={track} />
-            ))}
-          </div>
+          {recentTracks.length === 0 ? (
+            <p className="text-body-md text-on-surface-variant">
+              {isMusicbotConfigured()
+                ? "Nothing in the queue yet. Start playback with /play in Discord."
+                : "Configure MUSICBOT_API_BASE_URL and MUSICBOT_API_SECRET to sync live tracks."}
+            </p>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+              {recentTracks.map((track) => (
+                <TrackCard key={track.id} track={track} />
+              ))}
+            </div>
+          )}
         </section>
       </div>
     </AppShell>

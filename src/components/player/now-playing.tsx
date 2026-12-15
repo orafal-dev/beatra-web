@@ -1,17 +1,29 @@
-import Image from "next/image";
-import type { Track } from "@/lib/mock-data";
+import type { Track, PlayerActionBody } from "@/lib/player-types";
+import { CoverImage } from "@/components/player/cover-image";
 import { PlayerControls } from "@/components/player/player-controls";
 
 type NowPlayingProps = {
   track: Track;
   serverName?: string;
   voiceChannel?: string;
+  paused?: boolean;
+  currentTime?: number;
+  volume?: number;
+  repeatMode?: number;
+  busy?: boolean;
+  onAction?: (body: PlayerActionBody) => void;
 };
 
 export const NowPlaying = ({
   track,
-  serverName = "Late Night Loops",
-  voiceChannel = "chill-vibes",
+  serverName = "Server",
+  voiceChannel = "voice",
+  paused = false,
+  currentTime = 0,
+  volume = 100,
+  repeatMode = 0,
+  busy = false,
+  onAction,
 }: NowPlayingProps) => {
   return (
     <section
@@ -20,7 +32,7 @@ export const NowPlaying = ({
     >
       <div className="grid lg:grid-cols-[280px_1fr] gap-0">
         <div className="relative aspect-square lg:aspect-auto lg:min-h-[280px] bg-surface-container-high">
-          <Image
+          <CoverImage
             src={track.coverUrl}
             alt={`${track.title} album artwork`}
             fill
@@ -52,7 +64,15 @@ export const NowPlaying = ({
             ) : null}
           </div>
 
-          <PlayerControls durationSeconds={track.durationSeconds} />
+          <PlayerControls
+            durationSeconds={track.durationSeconds}
+            currentTime={currentTime}
+            paused={paused}
+            volume={volume}
+            repeatMode={repeatMode}
+            busy={busy}
+            onAction={onAction}
+          />
         </div>
       </div>
     </section>

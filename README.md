@@ -11,13 +11,14 @@ Next.js web player and dashboard for the Grajek Discord music bot. Dark achromat
   - Local: SQLite (default, no extra services)
   - Production / Vercel: Postgres (`DATABASE_URL`) — e.g. [Neon](https://neon.tech) or Vercel Postgres
 
-Optional later: your MusicBot process exposing a guild queue API (player UI is ready; demo data is used until you wire it).
+Requires the MusicBot process with its web control API enabled (`WEB_API_PORT` + `WEB_API_SECRET`).
 
 ## Features
 
 - Landing / marketing shell matching the Grajek design tokens
 - Discord OAuth sign-in (Better Auth)
-- Protected **Web Player** (now playing, queue, transport controls)
+- Protected **Web Player** synced to live MusicBot queue state
+- Playback controls (pause, skip, seek, volume, loop, shuffle) via the bot API
 - Protected **Your Servers** dashboard
 - Desktop sidebar + mobile frosted bottom nav
 
@@ -67,6 +68,8 @@ Copy `.env.example` → `.env.local` and set:
 | `DISCORD_CLIENT_SECRET` | Yes | Discord OAuth client secret |
 | `DISCORD_ALLOWED_USER_IDS` | No | Comma-separated Discord user IDs allowed to sign in (default `100010674691784704`) |
 | `DISCORD_BOT_TOKEN` | No | MusicBot token — when set, Your Servers shows guilds shared with the bot |
+| `MUSICBOT_API_BASE_URL` | For player | MusicBot web API base, e.g. `http://127.0.0.1:3847` |
+| `MUSICBOT_API_SECRET` | For player | Same value as MusicBot `WEB_API_SECRET` |
 | `DATABASE_URL` | Prod (Vercel) | Postgres connection string |
 | `SQLITE_PATH` | No | Override local SQLite path |
 
@@ -96,9 +99,26 @@ Copy `.env.example` → `.env.local` and set:
    - Production: `https://YOUR_DOMAIN/api/auth/callback/discord`
 7. Save changes
 
-Scopes used by Better Auth Discord sign-in are handled by the library (`identify` / `email`). You do **not** need Privileged Gateway Intents for the web app.
+Scopes used by Better Auth Discord sign-in are handled by the library (`identify` / `email` / `guilds`). You do **not** need Privileged Gateway Intents for the web app.
 
 > Tip: you can reuse the same Discord application as the MusicBot bot, or create a separate “web” application. Either works as long as the redirect URIs above are registered.
+
+### MusicBot control API
+
+1. In the MusicBot `.env` set:
+   ```env
+   WEB_API_HOST=127.0.0.1
+   WEB_API_PORT=3847
+   WEB_API_SECRET=long-random-string
+   ```
+2. Mirror those in `.env.local`:
+   ```env
+   MUSICBOT_API_BASE_URL=http://127.0.0.1:3847
+   MUSICBOT_API_SECRET=long-random-string
+   DISCORD_BOT_TOKEN=same-token-as-MusicBot-DISCORD_TOKEN
+   ```
+3. Start MusicBot (`npm start`), then this app (`npm run dev`).
+4. Open **Your Servers** → **Open player**. Join the bot’s voice channel in Discord to use transport controls.
 
 ### Database
 

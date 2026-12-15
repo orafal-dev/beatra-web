@@ -1,40 +1,89 @@
+import Link from "next/link";
 import { AppShell } from "@/components/layout/app-shell";
-import { NowPlaying } from "@/components/player/now-playing";
-import { QueueList } from "@/components/player/queue-list";
-import { TrackCard } from "@/components/player/track-card";
-import { nowPlaying, queue, recentTracks } from "@/lib/mock-data";
+import { PlayerShell } from "@/components/player/player-shell";
+import { Button } from "@/components/ui/button";
+import { userCanAccessGuild } from "@/lib/guild-access";
+import { listConnectedServers } from "@/lib/discord-guilds";
+import {
+  fetchGuildPlayerState,
+  isMusicbotConfigured,
+} from "@/lib/musicbot";
 import { requireAllowedSession } from "@/lib/session";
 
-export default async function PlayerPage() {
+type PlayerPageProps = {
+  searchParams: Promise<{ guild?: string }>;
+};
+
+export default async function PlayerPage({ searchParams }: PlayerPageProps) {
   const session = await requireAllowedSession("/player");
+  const params = await searchParams;
+  const guildId = params.guild?.trim() || "";
+
+  if (!guildId) {
+    const { servers } = await listConnectedServers();
+    const first = servers[0];
+    return (
+      <AppShell user={session.user} title="Web Player">
+        <div className="px-4 lg:px-8 pt-6">
+          <div className="rounded-xl border border-outline-variant bg-surface-container p-8 space-y-4 max-w-xl">
+            <h2 className="text-headline-md">Pick a server</h2>
+            <p className="text-body-md text-on-surface-variant">
+              Open the player from Your Servers, or jump into the first
+              connected guild.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button asChild className="rounded-full">
+                <Link href="/dashboard">Your Servers</Link>
+              </Button>
+              {first ? (
+                <Button asChild variant="secondary" className="rounded-full">
+                  <Link href={`/player?guild=${first.id}`}>
+                    Open {first.name}
+                  </Link>
+                </Button>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </AppShell>
+    );
+  }
+
+  if (!/^\d{17,20}$/.test(guildId)) {
+    return (
+      <AppShell user={session.user} title="Web Player">
+        <div className="px-4 lg:px-8 pt-6">
+          <p className="text-body-md text-on-surface-variant">Invalid server id.</p>
+        </div>
+      </AppShell>
+    );
+  }
+
+  let initialState = null;
+  let initialError: string | null = null;
+
+  if (!isMusicbotConfigured()) {
+    initialError =
+      "MusicBot API is not configured. Set MUSICBOT_API_BASE_URL and MUSICBOT_API_SECRET in .env.local.";
+  } else {
+    const access = await userCanAccessGuild(guildId);
+    if (!access.allowed) {
+      initialError = access.error;
+    } else {
+      const result = await fetchGuildPlayerState(guildId);
+      if (result.ok) initialState = result.data;
+      else initialError = result.error;
+    }
+  }
 
   return (
     <AppShell user={session.user} title="Web Player">
-      <div className="px-4 lg:px-8 pt-6 space-y-8">
-        <div className="grid xl:grid-cols-[1fr_340px] gap-6 items-start">
-          <NowPlaying track={nowPlaying} />
-          <QueueList tracks={queue} />
-        </div>
-
-        <section aria-labelledby="recent-heading" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 id="recent-heading" className="text-headline-md">
-              Recently played
-            </h2>
-            <span className="text-label-sm text-outline">Demo catalog</span>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-            {recentTracks.map((track) => (
-              <TrackCard key={track.id} track={track} />
-            ))}
-          </div>
-        </section>
-
-        <p className="text-body-md text-on-surface-variant max-w-2xl">
-          Playback controls here are UI-ready. Wire them to your MusicBot
-          backend (queue snapshot / actions API) when the bot exposes a relay
-          endpoint for guild state.
-        </p>
+      <div className="px-4 lg:px-8 pt-6 space-y-4">
+        <PlayerShell
+          guildId={guildId}
+          initialState={initialState}
+          initialError={initialError}
+        />
       </div>
     </AppShell>
   );

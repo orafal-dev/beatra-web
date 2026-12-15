@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { isAllowedDiscordId } from "@/lib/allowlist";
+import { isLocalOpenPlayer, localOpenUser } from "@/lib/local-open";
 
 export type AuthSession = NonNullable<
   Awaited<ReturnType<typeof auth.api.getSession>>
@@ -9,6 +10,23 @@ export type AuthSession = NonNullable<
 
 export type SessionUser = AuthSession["user"] & {
   discordId?: string | null;
+};
+
+const localSession = (): AuthSession => {
+  const user = localOpenUser();
+  return {
+    user: user as AuthSession["user"],
+    session: {
+      id: "local-open-session",
+      userId: user.id,
+      token: "local-open",
+      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      ipAddress: "127.0.0.1",
+      userAgent: "local-open",
+    },
+  } as AuthSession;
 };
 
 export const discordIdFromUser = (session: AuthSession): string => {
@@ -35,10 +53,23 @@ export const resolveDiscordId = async (
 
 export const isAllowedSession = async (
   session: AuthSession,
-): Promise<boolean> => isAllowedDiscordId(await resolveDiscordId(session));
+): Promise<boolean> => {
+  if (isLocalOpenPlayer() && session.session.id === "local-open-session") {
+    return true;
+  }
+  return isAllowedDiscordId(await resolveDiscordId(session));
+};
 
-export const readSession = async (): Promise<AuthSession | null> =>
-  auth.api.getSession({ headers: await headers() });
+export const readSession = async (): Promise<AuthSession | null> => {
+  try {
+    const session = await auth.api.getSession({ headers: await headers() });
+    if (session) return session;
+  } catch {
+    // Auth may fail when Discord OAuth env is incomplete.
+  }
+  if (isLocalOpenPlayer()) return localSession();
+  return null;
+};
 
 export const requireAllowedSession = async (
   callbackUrl = "/dashboard",

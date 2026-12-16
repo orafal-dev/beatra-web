@@ -40,7 +40,7 @@ export const UserMenu = ({ user }: UserMenuProps) => {
     await authClient.signOut({
       fetchOptions: {
         onSuccess: () => {
-          window.location.href = "/";
+          window.location.href = "/player";
         },
       },
     });

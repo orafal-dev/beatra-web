@@ -72,7 +72,7 @@ export const readSession = async (): Promise<AuthSession | null> => {
 };
 
 export const requireAllowedSession = async (
-  callbackUrl = "/dashboard",
+  callbackUrl = "/player",
 ): Promise<AuthSession> => {
   const session = await readSession();
   if (!session) {

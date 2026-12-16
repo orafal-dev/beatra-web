@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Headphones, Server } from "lucide-react";
+import { Headphones, Server } from "lucide-react";
 import { GuildSelector } from "@/components/guild/guild-selector";
 import { cn } from "@/lib/utils";
 
 const primaryNav = [
-  { href: "/", label: "Home", icon: Home },
   { href: "/player", label: "Web Player", icon: Headphones },
   { href: "/dashboard", label: "Your Servers", icon: Server },
 ];
@@ -18,7 +17,11 @@ export const Sidebar = () => {
   return (
     <aside className="hidden lg:flex w-[var(--spacing-sidebar)] shrink-0 flex-col bg-sidebar border-r border-sidebar-border h-dvh sticky top-0">
       <div className="px-5 pt-6 pb-4">
-        <Link href="/" className="flex items-center gap-2.5 group" aria-label="Grajek home">
+        <Link
+          href="/player"
+          className="flex items-center gap-2.5 group"
+          aria-label="Grajek web player"
+        >
           <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-title-md transition-opacity duration-state-change group-hover:opacity-90">
             G
           </span>
@@ -35,10 +38,7 @@ export const Sidebar = () => {
 
       <nav className="flex-1 px-3 space-y-1" aria-label="Main">
         {primaryNav.map(({ href, label, icon: Icon }) => {
-          const active =
-            href === "/"
-              ? pathname === "/"
-              : pathname === href || pathname.startsWith(`${href}/`);
+          const active = pathname === href || pathname.startsWith(`${href}/`);
 
           return (
             <Link

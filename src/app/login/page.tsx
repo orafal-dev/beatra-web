@@ -11,11 +11,11 @@ type LoginPageProps = {
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const session = await auth.api.getSession({ headers: await headers() });
   const params = await searchParams;
-  const callbackURL = params.callbackUrl || "/dashboard";
+  const callbackURL = params.callbackUrl || "/player";
 
   if (session) {
     if (await isAllowedSession(session)) {
-      redirect(callbackURL.startsWith("/") ? callbackURL : "/dashboard");
+      redirect(callbackURL.startsWith("/") ? callbackURL : "/player");
     }
     redirect("/unauthorized");
   }
@@ -37,7 +37,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         </div>
 
         <LoginButton
-          callbackURL={callbackURL.startsWith("/") ? callbackURL : "/dashboard"}
+          callbackURL={callbackURL.startsWith("/") ? callbackURL : "/player"}
           label="Continue with Discord"
           className="w-full rounded-full h-11"
         />

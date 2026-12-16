@@ -13,7 +13,7 @@ type LoginButtonProps = {
 };
 
 export const LoginButton = ({
-  callbackURL = "/dashboard",
+  callbackURL = "/player",
   label = "Login with Discord",
   variant = "default",
   className,

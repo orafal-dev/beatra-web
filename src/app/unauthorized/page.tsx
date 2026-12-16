@@ -18,7 +18,7 @@ export default function UnauthorizedPage() {
         <LoginButton
           forceConsent
           label="Try another Discord account"
-          callbackURL="/dashboard"
+          callbackURL="/player"
           className="w-full rounded-full h-11"
         />
       </div>

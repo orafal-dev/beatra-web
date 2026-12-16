@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Headphones, Server } from "lucide-react";
+import { Headphones, Server } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const tabs = [
-  { href: "/", label: "Home", icon: Home },
   { href: "/player", label: "Player", icon: Headphones },
   { href: "/dashboard", label: "Servers", icon: Server },
 ];
@@ -21,10 +20,7 @@ export const MobileNav = () => {
         className="pointer-events-auto glass-chrome flex items-center gap-1 rounded-full border border-white/10 px-2 py-2 shadow-lg"
       >
         {tabs.map(({ href, label, icon: Icon }) => {
-          const active =
-            href === "/"
-              ? pathname === "/"
-              : pathname === href || pathname.startsWith(`${href}/`);
+          const active = pathname === href || pathname.startsWith(`${href}/`);
 
           return (
             <Link

@@ -51,9 +51,6 @@ export const Topbar = ({ user, title }: TopbarProps) => {
 
       <div className="flex items-center gap-2 shrink-0 min-w-0">
         <GuildSelector className="lg:hidden w-[min(46vw,11rem)] shrink" />
-        <span className="hidden sm:inline-flex items-center rounded-full border border-outline-variant bg-surface-container-high px-3 py-1 text-label-sm text-on-surface-variant">
-          EN
-        </span>
         <UserMenu user={user} />
       </div>
     </header>

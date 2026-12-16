@@ -1,15 +1,28 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Headphones, RefreshCw } from "lucide-react";
+import { Headphones, Lock, RefreshCw, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { PlayerActionBody, VoiceChannelInfo } from "@/lib/player-types";
+import { cn } from "@/lib/utils";
 
 type ChannelPickerProps = {
   guildId: string;
   busy?: boolean;
   connectedChannelId?: string | null;
   onAction?: (body: PlayerActionBody) => void | Promise<void>;
+};
+
+const channelLabel = (channel: VoiceChannelInfo) => {
+  const parent = channel.parentName ? `${channel.parentName} / ` : "";
+  return `${parent}${channel.name}`;
 };
 
 export const ChannelPicker = ({
@@ -73,6 +86,11 @@ export const ChannelPicker = ({
   };
 
   const selected = channels.find((channel) => channel.id === selectedId);
+  const placeholder = loading
+    ? "Loading channels…"
+    : channels.length === 0
+      ? "No voice channels"
+      : "Select a voice channel";
 
   return (
     <section
@@ -92,12 +110,12 @@ export const ChannelPicker = ({
           type="button"
           variant="ghost"
           size="icon"
-          className="rounded-full shrink-0"
+          className="size-10 rounded-full shrink-0"
           disabled={loading || busy}
           aria-label="Refresh voice channels"
           onClick={() => void refresh()}
         >
-          <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
+          <RefreshCw className={cn("size-4", loading && "animate-spin")} />
         </Button>
       </div>
 
@@ -107,39 +125,67 @@ export const ChannelPicker = ({
         </p>
       ) : null}
 
-      <div className="flex flex-col sm:flex-row gap-2">
-        <label className="sr-only" htmlFor="voice-channel-select">
-          Available voice channels
-        </label>
-        <select
-          id="voice-channel-select"
-          value={selectedId}
-          disabled={busy || loading || channels.length === 0}
-          onChange={(event) => setSelectedId(event.target.value)}
-          className="h-10 flex-1 rounded-full border border-outline-variant bg-surface-container-high px-4 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
-          aria-label="Available voice channels"
-        >
-          {channels.length === 0 ? (
-            <option value="">No voice channels</option>
-          ) : (
-            channels.map((channel) => {
-              const mark = channel.connected
-                ? " · bot"
-                : channel.joinable
-                  ? ""
-                  : " · locked";
-              const parent = channel.parentName ? `${channel.parentName} / ` : "";
-              return (
-                <option key={channel.id} value={channel.id}>
-                  {parent}
-                  {channel.name}
-                  {mark}
-                  {channel.memberCount ? ` (${channel.memberCount})` : ""}
-                </option>
-              );
-            })
-          )}
-        </select>
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <Select
+            value={selectedId || undefined}
+            onValueChange={setSelectedId}
+            disabled={busy || loading || channels.length === 0}
+          >
+            <SelectTrigger
+              size="default"
+              aria-label="Available voice channels"
+              className={cn(
+                "h-10 w-full min-w-0 rounded-full border-outline-variant bg-surface-container-high px-4 text-foreground shadow-none",
+                "hover:bg-surface-container-highest focus-visible:border-outline focus-visible:ring-2 focus-visible:ring-primary/40",
+                "dark:bg-surface-container-high dark:hover:bg-surface-container-highest",
+              )}
+            >
+              <SelectValue placeholder={placeholder} />
+            </SelectTrigger>
+            <SelectContent
+              position="popper"
+              align="start"
+              className="z-50 max-h-72 w-[var(--radix-select-trigger-width)] rounded-xl border border-outline-variant bg-surface-container-high text-foreground shadow-lg ring-1 ring-white/5"
+            >
+              {channels.map((channel) => (
+                <SelectItem
+                  key={channel.id}
+                  value={channel.id}
+                  disabled={!channel.joinable && !channel.connected}
+                  className="rounded-lg py-2 pl-2 pr-8 focus:bg-surface-container-highest focus:text-foreground"
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    {channel.joinable || channel.connected ? (
+                      <Volume2
+                        className="size-4 shrink-0 text-on-surface-variant"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Lock
+                        className="size-4 shrink-0 text-outline"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="min-w-0 flex-1 truncate">
+                      {channelLabel(channel)}
+                    </span>
+                    {channel.connected ? (
+                      <span className="text-label-sm text-success shrink-0">
+                        bot
+                      </span>
+                    ) : null}
+                    {channel.memberCount > 0 ? (
+                      <span className="text-label-sm text-outline tabular-nums shrink-0">
+                        {channel.memberCount}
+                      </span>
+                    ) : null}
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
         <Button
           type="button"
           disabled={
@@ -149,7 +195,7 @@ export const ChannelPicker = ({
             !onAction ||
             (selected ? !selected.joinable && !selected.connected : true)
           }
-          className="rounded-full shrink-0"
+          className="h-10 rounded-full shrink-0 px-5"
           aria-label="Join selected voice channel"
           onClick={() => void handleJoin()}
         >

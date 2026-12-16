@@ -36,7 +36,7 @@ export const AddTrackForm = ({ busy = false, onAction }: AddTrackFormProps) => {
         </p>
       </div>
       <form
-        className="flex flex-col sm:flex-row gap-2"
+        className="flex flex-col sm:flex-row sm:items-center gap-2"
         onSubmit={(event) => void handleSubmit(event)}
       >
         <label className="sr-only" htmlFor="add-track-query">
@@ -56,7 +56,7 @@ export const AddTrackForm = ({ busy = false, onAction }: AddTrackFormProps) => {
         <Button
           type="submit"
           disabled={busy || !onAction || !query.trim()}
-          className="rounded-full shrink-0"
+          className="h-10 rounded-full shrink-0 px-5"
           aria-label="Add track to queue"
         >
           <Plus className="size-4" aria-hidden="true" />
